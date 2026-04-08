@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quick Answer Overlay - Optionen</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main class="page">
+      <section class="card">
+        <p class="eyebrow">Lokale Konfiguration</p>
+        <h1>Quick Answer Overlay</h1>
+        <p class="intro">
+          Diese Erweiterung speichert deinen OpenAI API-Key nur lokal in Chrome und verwendet ihn,
+          um den sichtbaren Tab nach einem Shortcut zu analysieren.
+        </p>
+
+        <form id="settings-form" class="form">
+          <label class="field">
+            <span>KI-Anbieter</span>
+            <select id="provider" name="provider">
+              <option value="openai">OpenAI</option>
+              <option value="google">Google Gemini</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>OpenAI API-Key</span>
+            <input id="openaiApiKey" name="openaiApiKey" type="password" placeholder="sk-..." autocomplete="off">
+          </label>
+
+          <label class="field">
+            <span>Google API-Key</span>
+            <input id="googleApiKey" name="googleApiKey" type="password" placeholder="AIza..." autocomplete="off">
+          </label>
+
+          <label class="field">
+            <span>OpenAI-Modell</span>
+            <select id="openaiModel" name="openaiModel"></select>
+          </label>
+
+          <label class="field">
+            <span>Google-Modell</span>
+            <select id="googleModel" name="googleModel"></select>
+          </label>
+
+          <button type="submit" class="button">Speichern</button>
+          <p id="status" class="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="card card-secondary">
+        <h2>Shortcuts</h2>
+        <p>
+          Die empfohlenen Standard-Shortcuts sind <code>Ctrl+Shift+Y</code> fuer Analyse und
+          <code>Ctrl+Shift+U</code> fuer Overlay ein/aus.
+        </p>
+        <p>
+          Du kannst zwischen OpenAI und Google Gemini wechseln. Pro Anbieter wird ein eigener API-Key
+          und ein eigenes Modell gespeichert.
+        </p>
+        <p>
+          Du kannst sie in <code>chrome://extensions/shortcuts</code> jederzeit aendern.
+        </p>
+        <p>
+          Das Overlay funktioniert auf normalen <code>http</code>- und <code>https</code>-Seiten.
+        </p>
+      </section>
+    </main>
+
+    <script src="options.js"></script>
+  </body>
+</html>

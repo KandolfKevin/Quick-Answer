@@ -1,0 +1,117 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(74, 144, 226, 0.24), transparent 28%),
+    linear-gradient(135deg, #f3f7fb, #eef2f7 45%, #e6edf5);
+  color: #102033;
+}
+
+.page {
+  width: min(760px, calc(100% - 32px));
+  margin: 32px auto;
+  display: grid;
+  gap: 20px;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(16, 32, 51, 0.08);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 20px 60px rgba(25, 39, 62, 0.12);
+}
+
+.card-secondary {
+  background: rgba(248, 251, 255, 0.88);
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2667b5;
+}
+
+h1,
+h2 {
+  margin: 0 0 12px;
+}
+
+.intro,
+.card p {
+  margin: 0 0 14px;
+  line-height: 1.55;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field span {
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  border: 1px solid #bfd0e6;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  background: rgba(255, 255, 255, 0.92);
+  color: #102033;
+}
+
+.field select {
+  width: 100%;
+  border: 1px solid #bfd0e6;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  background: rgba(255, 255, 255, 0.92);
+  color: #102033;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: 2px solid rgba(38, 103, 181, 0.25);
+  border-color: #2667b5;
+}
+
+.button {
+  width: fit-content;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2667b5, #0f8a6a);
+  color: white;
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.status {
+  min-height: 20px;
+  margin: 0;
+  font-size: 14px;
+  color: #0f8a6a;
+}
+
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.95em;
+}

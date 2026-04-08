@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Quick Answer Overlay",
+  "version": "1.0.0",
+  "description": "Captures the current tab, asks OpenAI for a short answer, and shows it in a small overlay.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://api.openai.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "Quick Answer Overlay"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "analyze-current-tab": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Capture the current tab and analyze it with OpenAI."
+    },
+    "toggle-answer-overlay": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+U",
+        "mac": "Command+Shift+U"
+      },
+      "description": "Show or hide the last answer overlay."
+    }
+  }
+}
