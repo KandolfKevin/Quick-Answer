@@ -1,7 +1,8 @@
 const SETTINGS_KEY = "settings";
 const PROVIDERS = {
   openai: "openai",
-  google: "google"
+  google: "google",
+  anthropic: "anthropic"
 };
 const MODEL_OPTIONS = {
   openai: [
@@ -14,26 +15,37 @@ const MODEL_OPTIONS = {
     "gemini-2.5-flash",
     "gemini-2.5-pro",
     "gemini-2.0-flash"
+  ],
+  anthropic: [
+    "claude-sonnet-4-20250514",
+    "claude-opus-4-1-20250805",
+    "claude-3-7-sonnet-20250219",
+    "claude-3-5-haiku-20241022"
   ]
 };
 const DEFAULT_SETTINGS = {
   provider: PROVIDERS.openai,
   openaiApiKey: "",
   googleApiKey: "",
+  anthropicApiKey: "",
   openaiModel: MODEL_OPTIONS.openai[0],
-  googleModel: MODEL_OPTIONS.google[0]
+  googleModel: MODEL_OPTIONS.google[0],
+  anthropicModel: MODEL_OPTIONS.anthropic[0]
 };
 
 const form = document.getElementById("settings-form");
 const providerInput = document.getElementById("provider");
 const openaiApiKeyInput = document.getElementById("openaiApiKey");
 const googleApiKeyInput = document.getElementById("googleApiKey");
+const anthropicApiKeyInput = document.getElementById("anthropicApiKey");
 const openaiModelInput = document.getElementById("openaiModel");
 const googleModelInput = document.getElementById("googleModel");
+const anthropicModelInput = document.getElementById("anthropicModel");
 const status = document.getElementById("status");
 
 renderModelOptions(openaiModelInput, MODEL_OPTIONS.openai);
 renderModelOptions(googleModelInput, MODEL_OPTIONS.google);
+renderModelOptions(anthropicModelInput, MODEL_OPTIONS.anthropic);
 
 initialize().catch((error) => {
   console.error("Failed to load settings", error);
@@ -45,11 +57,13 @@ form.addEventListener("submit", async (event) => {
 
   try {
     const settings = {
-      provider: providerInput.value === PROVIDERS.google ? PROVIDERS.google : PROVIDERS.openai,
+      provider: normalizeProvider(providerInput.value),
       openaiApiKey: openaiApiKeyInput.value.trim(),
       googleApiKey: googleApiKeyInput.value.trim(),
+      anthropicApiKey: anthropicApiKeyInput.value.trim(),
       openaiModel: openaiModelInput.value || DEFAULT_SETTINGS.openaiModel,
-      googleModel: googleModelInput.value || DEFAULT_SETTINGS.googleModel
+      googleModel: googleModelInput.value || DEFAULT_SETTINGS.googleModel,
+      anthropicModel: anthropicModelInput.value || DEFAULT_SETTINGS.anthropicModel
     };
 
     await chrome.storage.local.set({
@@ -72,8 +86,10 @@ async function initialize() {
   providerInput.value = settings.provider;
   openaiApiKeyInput.value = settings.openaiApiKey;
   googleApiKeyInput.value = settings.googleApiKey;
+  anthropicApiKeyInput.value = settings.anthropicApiKey;
   openaiModelInput.value = settings.openaiModel;
   googleModelInput.value = settings.googleModel;
+  anthropicModelInput.value = settings.anthropicModel;
   updateProviderVisibility();
 }
 
@@ -99,9 +115,14 @@ function normalizeSettings(stored) {
     settings.googleModel = DEFAULT_SETTINGS.googleModel;
   }
 
-  settings.provider = settings.provider === PROVIDERS.google ? PROVIDERS.google : PROVIDERS.openai;
+  if (!MODEL_OPTIONS.anthropic.includes(settings.anthropicModel)) {
+    settings.anthropicModel = DEFAULT_SETTINGS.anthropicModel;
+  }
+
+  settings.provider = normalizeProvider(settings.provider);
   settings.openaiApiKey = String(settings.openaiApiKey || "").trim();
   settings.googleApiKey = String(settings.googleApiKey || "").trim();
+  settings.anthropicApiKey = String(settings.anthropicApiKey || "").trim();
 
   return settings;
 }
@@ -116,11 +137,13 @@ function renderModelOptions(select, values) {
 }
 
 function updateProviderVisibility() {
-  const provider = providerInput.value === PROVIDERS.google ? PROVIDERS.google : PROVIDERS.openai;
+  const provider = normalizeProvider(providerInput.value);
   toggleField(openaiApiKeyInput, provider === PROVIDERS.openai);
   toggleField(openaiModelInput, provider === PROVIDERS.openai);
   toggleField(googleApiKeyInput, provider === PROVIDERS.google);
   toggleField(googleModelInput, provider === PROVIDERS.google);
+  toggleField(anthropicApiKeyInput, provider === PROVIDERS.anthropic);
+  toggleField(anthropicModelInput, provider === PROVIDERS.anthropic);
 }
 
 function toggleField(input, visible) {
@@ -140,4 +163,16 @@ function setStatus(message, isError = false) {
   setStatus.timeoutId = window.setTimeout(() => {
     status.textContent = "";
   }, 2400);
+}
+
+function normalizeProvider(provider) {
+  if (provider === PROVIDERS.google) {
+    return PROVIDERS.google;
+  }
+
+  if (provider === PROVIDERS.anthropic) {
+    return PROVIDERS.anthropic;
+  }
+
+  return PROVIDERS.openai;
 }

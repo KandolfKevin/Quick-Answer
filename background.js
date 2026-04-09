@@ -2,21 +2,31 @@ const SETTINGS_KEY = "settings";
 const RESULT_PREFIX = "result:";
 const OPENAI_URL = "https://api.openai.com/v1/responses";
 const GOOGLE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
+const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 const BADGE_TIMEOUT_MS = 3500;
 const PROVIDERS = {
   openai: "openai",
-  google: "google"
+  google: "google",
+  anthropic: "anthropic"
 };
 const MODEL_OPTIONS = {
   openai: ["gpt-4.1-mini", "gpt-4.1", "gpt-4o-mini", "gpt-4o"],
-  google: ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"]
+  google: ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"],
+  anthropic: [
+    "claude-sonnet-4-20250514",
+    "claude-opus-4-1-20250805",
+    "claude-3-7-sonnet-20250219",
+    "claude-3-5-haiku-20241022"
+  ]
 };
 const DEFAULT_SETTINGS = {
   provider: PROVIDERS.openai,
   openaiApiKey: "",
   googleApiKey: "",
+  anthropicApiKey: "",
   openaiModel: MODEL_OPTIONS.openai[0],
-  googleModel: MODEL_OPTIONS.google[0]
+  googleModel: MODEL_OPTIONS.google[0],
+  anthropicModel: MODEL_OPTIONS.anthropic[0]
 };
 
 chrome.runtime.onInstalled.addListener(async () => {
@@ -174,6 +184,10 @@ async function analyzeScreenshot({ settings, screenshotUrl }) {
     return analyzeWithGoogle({ settings, screenshotUrl });
   }
 
+  if (settings.provider === PROVIDERS.anthropic) {
+    return analyzeWithAnthropic({ settings, screenshotUrl });
+  }
+
   return analyzeWithOpenAI({ settings, screenshotUrl });
 }
 
@@ -320,6 +334,78 @@ async function analyzeWithGoogle({ settings, screenshotUrl }) {
   }
 }
 
+async function analyzeWithAnthropic({ settings, screenshotUrl }) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  const imagePart = parseDataUrl(screenshotUrl);
+
+  try {
+    const response = await fetch(ANTHROPIC_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": settings.anthropicApiKey,
+        "anthropic-version": "2023-06-01"
+      },
+      body: JSON.stringify({
+        model: settings.anthropicModel,
+        max_tokens: 120,
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "image",
+                source: {
+                  type: "base64",
+                  media_type: imagePart.mimeType,
+                  data: imagePart.data
+                }
+              },
+              {
+                type: "text",
+                text: [
+                  "Analyze the screenshot of a browser page.",
+                  "If it contains a question, identify the best short answer.",
+                  "If it is multiple choice, return the correct option label or option text.",
+                  "If it is an open question, return only a very short answer.",
+                  "Do not explain your reasoning.",
+                  "Respond with JSON only in this exact shape: {\"answer\":\"...\"}.",
+                  "If the screenshot does not contain a clear question, use {\"answer\":\"Unclear\"}."
+                ].join(" ")
+              }
+            ]
+          }
+        ]
+      }),
+      signal: controller.signal
+    });
+
+    const rawBody = await response.text();
+    const payload = parseJsonSafe(rawBody);
+
+    if (!response.ok) {
+      const apiMessage = payload?.error?.message || `Anthropic request failed with status ${response.status}.`;
+      throw new Error(apiMessage);
+    }
+
+    const answer = extractAnthropicAnswer(payload);
+    if (!answer) {
+      throw new Error("Anthropic hat keine verwertbare Antwort geliefert.");
+    }
+
+    return answer;
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new Error("Die Anfrage an Anthropic hat zu lange gedauert.");
+    }
+
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 function extractAnswer(payload) {
   const outputText = payload?.output_text;
   if (typeof outputText === "string" && outputText.trim()) {
@@ -350,6 +436,22 @@ function extractGoogleAnswer(payload) {
       if (typeof part?.text === "string" && part.text.trim()) {
         chunks.push(part.text);
       }
+    }
+  }
+
+  if (!chunks.length) {
+    return "";
+  }
+
+  return parseAnswerText(chunks.join("\n"));
+}
+
+function extractAnthropicAnswer(payload) {
+  const chunks = [];
+
+  for (const block of payload?.content || []) {
+    if (block?.type === "text" && typeof block.text === "string" && block.text.trim()) {
+      chunks.push(block.text);
     }
   }
 
@@ -406,11 +508,13 @@ async function getSettings() {
   }
 
   return {
-    provider: settings.provider === PROVIDERS.google ? PROVIDERS.google : PROVIDERS.openai,
+    provider: normalizeProvider(settings.provider),
     openaiApiKey: String(settings.openaiApiKey || "").trim(),
     googleApiKey: String(settings.googleApiKey || "").trim(),
+    anthropicApiKey: String(settings.anthropicApiKey || "").trim(),
     openaiModel: normalizeModel(settings.openaiModel, MODEL_OPTIONS.openai, DEFAULT_SETTINGS.openaiModel),
-    googleModel: normalizeModel(settings.googleModel, MODEL_OPTIONS.google, DEFAULT_SETTINGS.googleModel)
+    googleModel: normalizeModel(settings.googleModel, MODEL_OPTIONS.google, DEFAULT_SETTINGS.googleModel),
+    anthropicModel: normalizeModel(settings.anthropicModel, MODEL_OPTIONS.anthropic, DEFAULT_SETTINGS.anthropicModel)
   };
 }
 
@@ -507,6 +611,10 @@ function getReadableError(error) {
     return "API-Key ungueltig oder abgelaufen.";
   }
 
+  if (/authentication_error/i.test(message) || /invalid x-api-key/i.test(message)) {
+    return "API-Key ungueltig oder abgelaufen.";
+  }
+
   if (/429/.test(message)) {
     return "Zu viele Anfragen. Bitte kurz warten.";
   }
@@ -535,14 +643,42 @@ function parseDataUrl(dataUrl) {
 }
 
 function getProviderApiKey(settings) {
-  return settings.provider === PROVIDERS.google ? settings.googleApiKey : settings.openaiApiKey;
+  if (settings.provider === PROVIDERS.google) {
+    return settings.googleApiKey;
+  }
+
+  if (settings.provider === PROVIDERS.anthropic) {
+    return settings.anthropicApiKey;
+  }
+
+  return settings.openaiApiKey;
 }
 
 function getProviderLabel(provider) {
-  return provider === PROVIDERS.google ? "Google" : "OpenAI";
+  if (provider === PROVIDERS.google) {
+    return "Google";
+  }
+
+  if (provider === PROVIDERS.anthropic) {
+    return "Anthropic";
+  }
+
+  return "OpenAI";
 }
 
 function normalizeModel(value, allowedModels, fallback) {
   const model = String(value || "").trim();
   return allowedModels.includes(model) ? model : fallback;
+}
+
+function normalizeProvider(provider) {
+  if (provider === PROVIDERS.google) {
+    return PROVIDERS.google;
+  }
+
+  if (provider === PROVIDERS.anthropic) {
+    return PROVIDERS.anthropic;
+  }
+
+  return PROVIDERS.openai;
 }

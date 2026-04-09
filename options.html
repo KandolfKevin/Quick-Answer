@@ -12,7 +12,7 @@
         <p class="eyebrow">Lokale Konfiguration</p>
         <h1>Quick Answer Overlay</h1>
         <p class="intro">
-          Diese Erweiterung speichert deinen OpenAI API-Key nur lokal in Chrome und verwendet ihn,
+          Diese Erweiterung speichert deine API-Keys nur lokal in Chrome und verwendet sie,
           um den sichtbaren Tab nach einem Shortcut zu analysieren.
         </p>
 
@@ -22,6 +22,7 @@
             <select id="provider" name="provider">
               <option value="openai">OpenAI</option>
               <option value="google">Google Gemini</option>
+              <option value="anthropic">Anthropic Claude</option>
             </select>
           </label>
 
@@ -36,6 +37,11 @@
           </label>
 
           <label class="field">
+            <span>Anthropic API-Key</span>
+            <input id="anthropicApiKey" name="anthropicApiKey" type="password" placeholder="sk-ant-..." autocomplete="off">
+          </label>
+
+          <label class="field">
             <span>OpenAI-Modell</span>
             <select id="openaiModel" name="openaiModel"></select>
           </label>
@@ -43,6 +49,11 @@
           <label class="field">
             <span>Google-Modell</span>
             <select id="googleModel" name="googleModel"></select>
+          </label>
+
+          <label class="field">
+            <span>Anthropic-Modell</span>
+            <select id="anthropicModel" name="anthropicModel"></select>
           </label>
 
           <button type="submit" class="button">Speichern</button>
@@ -57,7 +68,7 @@
           <code>Ctrl+Shift+U</code> fuer Overlay ein/aus.
         </p>
         <p>
-          Du kannst zwischen OpenAI und Google Gemini wechseln. Pro Anbieter wird ein eigener API-Key
+          Du kannst zwischen OpenAI, Google Gemini und Anthropic Claude wechseln. Pro Anbieter wird ein eigener API-Key
           und ein eigenes Modell gespeichert.
         </p>
         <p>

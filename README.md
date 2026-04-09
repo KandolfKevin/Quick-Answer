@@ -8,11 +8,12 @@ Unterstuetzt werden aktuell:
 
 - OpenAI
 - Google Gemini
+- Anthropic Claude
 
 ## Funktionen
 
 - Screenshot des sichtbaren Browser-Tabs per Shortcut
-- Analyse mit Vision-Modellen von OpenAI oder Google Gemini
+- Analyse mit Vision-Modellen von OpenAI, Google Gemini oder Anthropic Claude
 - Kleine, diskrete Antwort-Einblendung direkt auf der Webseite
 - Anbieterwechsel in den Einstellungen
 - Eigene API-Keys pro Anbieter
@@ -32,6 +33,7 @@ Unterstuetzt werden aktuell:
 - Ein API-Key fuer mindestens einen unterstuetzten Anbieter
   - OpenAI API-Key
   - oder Google Gemini API-Key
+  - oder Anthropic API-Key
 
 ## Lokale Installation in Chrome
 
@@ -70,6 +72,15 @@ Unterstuetzt werden aktuell:
   - `gemini-2.5-pro`
   - `gemini-2.0-flash`
 
+### Anthropic Claude
+
+- API-Key Feld: `Anthropic API-Key`
+- Modell-Auswahl:
+  - `claude-sonnet-4-20250514`
+  - `claude-opus-4-1-20250805`
+  - `claude-3-7-sonnet-20250219`
+  - `claude-3-5-haiku-20241022`
+
 ## Shortcuts einstellen
 
 Standardmaessig sind diese Shortcuts im Manifest vorgeschlagen:
@@ -104,6 +115,8 @@ Chrome uebernimmt vorgeschlagene Shortcuts nicht immer exakt. Deshalb solltest d
 - unauffaellig
 - unten rechts
 - nur der reine Antworttext
+- grau
+- ohne Hintergrundbox
 
 ## Speicherung und Datenschutz
 
@@ -160,6 +173,7 @@ Dateien direkt aendern, dann die Erweiterung in Chrome neu laden:
 - Shortcut-Handling ueber `chrome.commands`
 - OpenAI ueber die Responses API
 - Google Gemini ueber `generateContent`
+- Anthropic ueber die Messages API
 
 ## Haftung und Verantwortung
 

@@ -59,13 +59,8 @@ function ensureUi() {
 
     .panel {
       max-width: min(220px, calc(100vw - 40px));
-      border-radius: 10px;
-      background: rgba(17, 24, 39, 0.78);
-      color: #f9fafb;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(6px);
-      padding: 7px 9px;
+      color: #8d8d8d;
+      padding: 0;
       opacity: 0;
       transform: translateY(8px);
       transition: opacity 140ms ease, transform 140ms ease;
@@ -81,6 +76,7 @@ function ensureUi() {
       font-weight: 400;
       line-height: 1.25;
       word-break: break-word;
+      text-shadow: none;
     }
 
     .toast {
